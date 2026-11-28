@@ -86,6 +86,17 @@ cargo test -p padnav-gpui --features headless-shots --test pad_mockup_render
 `crates/padnav-gpui/tests/fixtures/` 里的像素字体——那个文件不进 crate 包，
 所以测试只能在源码仓库里跑。
 
+## 最低 Rust 版本
+
+三个 crate 的 `rust-version` 统一是 **1.98**。`padnav` 和 `gpui-theme` 自己用
+更老的编译器也能编，取这么高是因为 `padnav-gpui` 依赖的 GPUI 那一组
+（gpui-kit / gpui-pre）不声明最低版本、每周发版；1.98 是实测 `padnav-gpui`
+能编过的最低版本（1.97 不行）。升级 gpui-kit 之后要重测：
+
+```sh
+cargo +1.98.0 check -p padnav-gpui --all-targets
+```
+
 ## 许可
 
 MIT OR Apache-2.0，任选其一：[LICENSE-MIT](LICENSE-MIT)、[LICENSE-APACHE](LICENSE-APACHE)。

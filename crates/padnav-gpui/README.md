@@ -117,8 +117,8 @@ div().child(PadMockup::new(Layout::Xbox, state).deadzone(0.15));
   `Input` / `Button`；
 - [`gpui-theme`](https://github.com/ferrole/gpui-theme)：全部配色与字体的来源。
 
-`padnav` 和 `gpui-theme` 都还没发布到 crates.io，所以 padnav-gpui 现在只能按
-path 依赖用，做法见[仓库 README](https://github.com/ferrole/padnav)。
+最低 Rust 版本 1.98（`rust-version`）：GPUI 那一组自己不声明最低版本，1.98
+是实测本 crate 能编过的最低版本。
 
 ## 测试
 
