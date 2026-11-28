@@ -3,7 +3,12 @@ name = "padnav-gpui"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+authors.workspace = true
+repository.workspace = true
 description = "padnav 的 GPUI 组件层：手柄测试台（mockup / 状态行 / 面板）"
+readme = "README.md"
+keywords = ["gamepad", "gpui", "controller", "input", "widgets"]
+categories = ["gui", "game-development"]
 # 字体夹具有 7MB，不进 crate 包：无头渲染测试只能从源码仓库跑。
 exclude = ["tests/fixtures/"]
 

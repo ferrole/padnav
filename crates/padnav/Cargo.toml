@@ -3,8 +3,12 @@ name = "padnav"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+authors.workspace = true
+repository.workspace = true
 description = "手柄（主机式）UI 导航与输入映射服务，宿主无关：gilrs 手柄服务、绑定表、光标导航原语、手柄虚拟键盘"
 readme = "README.md"
+keywords = ["gamepad", "joystick", "controller", "navigation", "input"]
+categories = ["gui", "game-development"]
 
 [dependencies]
 gilrs = "0.11"

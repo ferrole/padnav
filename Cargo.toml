@@ -6,3 +6,5 @@ members = ["crates/padnav", "crates/padnav-gpui"]
 version = "0.1.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
+authors = ["Liangdi <wu@liangdi.me>"]
+repository = "https://github.com/ferrole/padnav"

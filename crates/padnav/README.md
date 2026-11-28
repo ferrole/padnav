@@ -17,7 +17,9 @@
 
 依赖极轻：只有 `gilrs`、`serde`、`serde_json`。UI 框架无关（anyemu 用
 GPUI，宿主用什么都行）。配套的 GPUI 组件（手柄测试台：mockup / 状态行 /
-面板）在同级 crate `padnav-gpui`，用法见其 `src/lib.rs` 的文档。
+面板）在同一仓库的 crate
+[`padnav-gpui`](https://github.com/ferrole/padnav/tree/master/crates/padnav-gpui)，
+用法见它的 README。
 
 ## 接入约定：焦点高亮（下游必须实现）
 
