@@ -1,0 +1,37 @@
+[package]
+name = "padnav-gpui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "padnav 的 GPUI 组件层：手柄测试台（mockup / 状态行 / 面板）"
+# 字体夹具有 7MB，不进 crate 包：无头渲染测试只能从源码仓库跑。
+exclude = ["tests/fixtures/"]
+
+# padnav 的 GPUI 组件层：手柄测试台（mockup / 状态行 / 面板）。
+# GPUI 本体经 gpui-kit 门面（gpui_kit::* 即 gpui）；配色与字体取自 gpui-theme。
+[features]
+# 无头渲染测试（tests/pad_mockup_render.rs）：给 gpui 开 test-support，用 Metal
+# 离屏渲染器出图（窗口不上屏）。只有跑那个测试目标时才需要，库代码不引用。
+headless-shots = ["dep:gpui-pre", "dep:gpui-pre-platform"]
+
+[dependencies]
+padnav = { path = "../padnav", version = "0.1" }
+gpui-kit = "0.9"
+# 引用的是仓库旁边的 gpui-theme checkout（还没发布到 crates.io）；发布时 cargo 只认 version。
+gpui-theme = { path = "../../../gpui-theme", version = "0.1" }
+# 仅 `headless-shots` 特性用（见 [features]）：只为给 gpui 开 test-support，代码里不直接引用。
+gpui-pre = { version = "=0.3.12", features = ["test-support"], optional = true }
+gpui-pre-platform = { version = "=0.3.12", features = ["test-support"], optional = true }
+
+[dev-dependencies]
+# 无头渲染测试的出图 / 读图，与参考宿主 anyemu 同款的像素字体（tests/fixtures/）
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+include-bytes-zstd = "0.1"
+
+# macOS 平台（字体、Metal）要在主线程上建，所以是无 harness 的测试目标（自带
+# main）；只在 `headless-shots` 特性下构建。
+[[test]]
+name = "pad_mockup_render"
+path = "tests/pad_mockup_render.rs"
+harness = false
+required-features = ["headless-shots"]

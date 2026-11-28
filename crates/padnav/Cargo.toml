@@ -1,0 +1,12 @@
+[package]
+name = "padnav"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "手柄（主机式）UI 导航与输入映射服务，宿主无关：gilrs 手柄服务、绑定表、光标导航原语、手柄虚拟键盘"
+readme = "README.md"
+
+[dependencies]
+gilrs = "0.11"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
