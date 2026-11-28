@@ -34,22 +34,24 @@ padnav 把「手柄 → 界面」这条链上每个应用都要重写一遍的�
 会落在哪里。宿主接入的三步（注册运行环境 → 实现 `PadSink` → 每帧轮询导航
 事件）和参考实现见 [`padnav` 的 README](crates/padnav/README.md)。
 
-## 现状：怎么用
+## 怎么用
 
-尚未发布到 crates.io。
-
-**只要核心**：`padnav` 的依赖（`gilrs` / `serde` / `serde_json`）都在
-crates.io 上，可以直接按 git 依赖用：
+三个 crate 都发布在 crates.io 上：
 
 ```toml
 [dependencies]
-padnav = { git = "https://github.com/ferrole/padnav" }
+padnav = "0.1"          # 核心（框架无关）
+padnav-gpui = "0.1"     # GPUI 组件：手柄测试台
 ```
 
-**要 GPUI 组件**：`padnav-gpui` 的配色与字体取自
-[`gpui-theme`](https://github.com/ferrole/gpui-theme)（与它同批拆出的另一个
-仓库，也还没发布），清单里目前写成 path + version，指向与本仓库并排的
-checkout。所以先把它 clone 到旁边，再用 path 依赖：
+只用核心的话，依赖只有 `gilrs` / `serde` / `serde_json`。`padnav-gpui` 的配色
+与字体取自 [`gpui-theme`](https://github.com/ferrole/gpui-theme)，会作为它的
+依赖一起带进来；要自己取主题 token 时再直接依赖 `gpui-theme = "0.1"`。
+
+要用未发布的修订版：核心可以按 git 依赖
+（`padnav = { git = "https://github.com/ferrole/padnav" }`）；`padnav-gpui` 在
+仓库里对 `padnav`、`gpui-theme` 用的是 path + version（`gpui-theme` 指向与
+本仓库并排的 checkout），所以只能 clone 下来按 path 用：
 
 ```sh
 git clone git@github.com:ferrole/gpui-theme.git
@@ -67,8 +69,6 @@ git clone git@github.com:ferrole/padnav.git
 [dependencies]
 padnav-gpui = { path = "../padnav/crates/padnav-gpui" }
 ```
-
-两者发布后，这两段都换成版本号。
 
 ## 开发
 
