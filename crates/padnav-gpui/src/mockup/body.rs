@@ -1,16 +1,16 @@
 //! 机身组件：贝塞尔轮廓 + 内倒角（顶光 / 底影）+ 投影。
 //!
-//! 轮廓的三角化结果按 (外形, 缩放) 缓存——设置页每帧重建元素树，不缓存的
-//! 话每帧都要重新三角化。缓存是进程级的纯几何缓存，与主题无关。
+//! 轮廓折线按 (外形, 缩放) 缓存——设置页每帧重建元素树，不缓存的话每帧都要
+//! 重做贝塞尔采样和逐点偏移。缓存是进程级的纯几何缓存，与主题无关。
 //!
-//! 投影是一圈圈互不相交的环，倒角是一层层不透明的壳：渲染器要求同一绘制序的
-//! 路径互不重叠，层层嵌套的半透明路径（描边叠出来的影）不满足这一点。
+//! 投影是一圈圈互不相交的环，倒角是一层层不透明的壳：当初的渲染器（gpui 0.3.12）
+//! 要求同一绘制序的路径互不重叠，层层嵌套的半透明路径（描边叠出来的影）不满足。
 
 use super::layout::Layout;
 use super::painter::Painter;
 use super::skin::{BODY_SPAN, Skin};
 use super::{DW, Pt};
-use gpui_kit::{Path, PathBuilder, Pixels, point, px};
+use gpui_kit::{FillOptions, FillRule, Path, PathBuilder, PathStyle, Pixels, point, px};
 use std::sync::{Arc, Mutex};
 
 /// 一段三次贝塞尔：(控制点 1, 控制点 2, 终点)。
@@ -56,13 +56,63 @@ const fn shadow_rings() -> [(f32, f32); SHADOW.0] {
 
 static SHADOW_RINGS: [(f32, f32); SHADOW.0] = shadow_rings();
 
-/// 某个 (外形, 缩放) 下机身的全部路径，以设计空间原点为基准。
+/// 某个 (外形, 缩放) 下机身的全部形状，以设计空间原点为基准。
 struct BodyCache {
     key: (Layout, u32),
     /// 由外到内的几层壳（见 [`SHELLS`]）。
-    shells: [Path<Pixels>; SHELLS.len()],
+    shells: [Shape; SHELLS.len()],
     /// 由内到外的投影环。
-    shadow: Vec<(Path<Pixels>, f32)>,
+    shadow: Vec<(Shape, f32)>,
+}
+
+/// 一块可填充的形状：若干条闭合折线（逻辑 px）。
+pub(super) struct Shape {
+    contours: Vec<Vec<Pt>>,
+    /// 折线的上下沿：路径渐变按形状自身的范围映射。
+    top: f32,
+    bottom: f32,
+}
+
+impl Shape {
+    fn new(contours: Vec<Vec<Pt>>) -> Self {
+        let top = contours
+            .iter()
+            .flatten()
+            .map(|p| p.1)
+            .fold(f32::INFINITY, f32::min);
+        let bottom = contours
+            .iter()
+            .flatten()
+            .map(|p| p.1)
+            .fold(f32::NEG_INFINITY, f32::max);
+        Self {
+            contours,
+            top,
+            bottom,
+        }
+    }
+
+    pub(super) fn top(&self) -> f32 {
+        self.top
+    }
+
+    pub(super) fn bottom(&self) -> f32 {
+        self.bottom
+    }
+
+    /// 平移 (`dx`, `dy`) 后构建成 gpui 路径。构建好的 `Path` 不能再挪，只能每帧
+    /// 重建；坐标非有限时 gpui 拒绝构建。
+    pub(super) fn path(&self, dx: f32, dy: f32) -> Option<Path> {
+        let mut b = PathBuilder::fill().with_style(PathStyle::Fill(FillOptions {
+            // 默认是偶奇规则，这里一直按非零规则画：外扩的投影轮廓可能自交，
+            // 偶奇规则会把交叠处打成洞。
+            fill_rule: FillRule::NonZero,
+        }));
+        for pts in &self.contours {
+            contour(&mut b, pts, dx, dy);
+        }
+        b.build().ok()
+    }
 }
 
 /// 只留最近一份：窗口拖宽时缩放连续变化，不留旧缩放的路径。
@@ -119,10 +169,7 @@ impl Body {
 
 fn build(layout: Layout, k: f32) -> BodyCache {
     let fine = outline(layout, STEPS.0);
-    let shells = SHELLS.map(|(inset, _)| {
-        polygon(&inset_by(&fine, inset / k), k)
-            .unwrap_or_else(|| Path::new(point(px(0.0), px(0.0))))
-    });
+    let shells = SHELLS.map(|(inset, _)| polygon(&inset_by(&fine, inset / k), k));
     let coarse = outline(layout, STEPS.1);
     let mut shadow = Vec::with_capacity(SHADOW_RINGS.len());
     let mut inner: Option<Vec<Pt>> = None;
@@ -193,32 +240,32 @@ fn shifted(pts: &[Pt], by: Pt) -> Vec<Pt> {
     pts.iter().map(|&(x, y)| (x + by.0, y + by.1)).collect()
 }
 
-fn at(q: Pt, k: f32) -> gpui_kit::Point<Pixels> {
-    point(px(q.0 * k), px(q.1 * k))
+fn scaled(pts: &[Pt], k: f32) -> Vec<Pt> {
+    pts.iter().map(|&(x, y)| (x * k, y * k)).collect()
 }
 
-fn contour(b: &mut PathBuilder, pts: &[Pt], k: f32) {
-    b.move_to(at(pts[0], k));
+fn at(q: Pt, dx: f32, dy: f32) -> gpui_kit::Point<Pixels> {
+    point(px(q.0 + dx), px(q.1 + dy))
+}
+
+fn contour(b: &mut PathBuilder, pts: &[Pt], dx: f32, dy: f32) {
+    b.move_to(at(pts[0], dx, dy));
     for q in &pts[1..] {
-        b.line_to(at(*q, k));
+        b.line_to(at(*q, dx, dy));
     }
     b.close();
 }
 
-fn polygon(pts: &[Pt], k: f32) -> Option<Path<Pixels>> {
-    let mut b = PathBuilder::fill();
-    contour(&mut b, pts, k);
-    b.build().ok()
+fn polygon(pts: &[Pt], k: f32) -> Shape {
+    Shape::new(vec![scaled(pts, k)])
 }
 
 /// 两条闭合折线之间的环：内圈反向绕，非零环绕规则下中间是空的。`inner` 为空 = 实心。
-fn ring(outer: &[Pt], inner: Option<&[Pt]>, k: f32) -> Path<Pixels> {
-    let mut b = PathBuilder::fill();
-    contour(&mut b, outer, k);
+fn ring(outer: &[Pt], inner: Option<&[Pt]>, k: f32) -> Shape {
+    let mut contours = vec![scaled(outer, k)];
     if let Some(inner) = inner {
         let reversed: Vec<Pt> = inner.iter().rev().copied().collect();
-        contour(&mut b, &reversed, k);
+        contours.push(scaled(&reversed, k));
     }
-    b.build()
-        .unwrap_or_else(|_| Path::new(point(px(0.0), px(0.0))))
+    Shape::new(contours)
 }

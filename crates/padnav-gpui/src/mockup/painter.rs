@@ -4,10 +4,11 @@
 //! 圆形 / 圆角件走 SDF quad（自带真实投影与内阴影），异形件走贝塞尔路径。
 
 use super::Pt;
+use super::body::Shape;
 use super::skin::Skin;
 use gpui_kit::{
-    Background, BorderStyle, Bounds, BoxShadow, ContentMask, Corners, Hsla, Path, Pixels, Window,
-    fill, linear_color_stop, linear_gradient, point, px, quad,
+    Background, BorderStyle, Bounds, BoxShadow, ContentMask, Corners, Hsla, Pixels, Window, fill,
+    linear_color_stop, linear_gradient, point, px, quad,
 };
 
 /// 设计空间宽度：水平带裁剪的横向覆盖范围按它算（两侧多留，横向不裁）。
@@ -149,28 +150,24 @@ impl<'a> Painter<'a> {
         );
     }
 
-    /// 路径：缓存里的路径以设计空间原点为基准，这里平移到舞台上的位置。
-    pub(super) fn path(&mut self, path: &Path<Pixels>, bg: impl Into<Background>) {
-        self.paint(shifted(path, self.ox, self.oy), bg);
+    /// 路径：缓存里的形状以设计空间原点为基准，这里平移到舞台上的位置。
+    pub(super) fn path(&mut self, shape: &Shape, bg: impl Into<Background>) {
+        if let Some(path) = shape.path(self.ox, self.oy) {
+            self.window.paint_path(path, bg);
+        }
     }
 
     /// 竖直渐变的路径：`from` / `to` 是 (颜色, 所在设计高度)。
-    ///
-    /// 路径渐变是按「路径范围 ∩ 当前裁剪区」映射的，页面滚到一半时会整体错位；
-    /// 这里按实际的交集换算 stop 位置，把两端钉在设计高度上。
-    pub(super) fn path_ramp(&mut self, path: &Path<Pixels>, from: (Hsla, f32), to: (Hsla, f32)) {
-        let path = shifted(path, self.ox, self.oy);
-        let visible = path.bounds.intersect(&self.window.content_mask().bounds);
-        let (top, height) = (visible.origin.y.as_f32(), visible.size.height.as_f32());
-        let stop = |(color, y): (Hsla, f32)| {
-            linear_color_stop(color, ((self.oy + y * self.k) - top) / height)
+    pub(super) fn path_ramp(&mut self, shape: &Shape, from: (Hsla, f32), to: (Hsla, f32)) {
+        let Some(path) = shape.path(self.ox, self.oy) else {
+            return;
         };
+        let top = shape.top();
+        let height = shape.bottom() - top;
+        let stop = |(color, y): (Hsla, f32)| linear_color_stop(color, (y * self.k - top) / height);
         let (from, to) = (stop(from), stop(to));
-        self.paint(path, linear_gradient(180.0, from, to));
-    }
-
-    fn paint(&mut self, path: Path<Pixels>, bg: impl Into<Background>) {
-        self.window.paint_path(path, bg);
+        self.window
+            .paint_path(path, linear_gradient(180.0, from, to));
     }
 
     /// 只画在设计空间的某段水平带里（`top..bottom`，设计 px）。
@@ -191,15 +188,4 @@ impl<'a> Painter<'a> {
             paint(&mut Painter::new(window, k, ox, oy))
         })
     }
-}
-
-/// 平移一条已三角化的路径：缓存复用时每帧只挪位置，不重新三角化。
-fn shifted(src: &Path<Pixels>, dx: f32, dy: f32) -> Path<Pixels> {
-    let delta = point(px(dx), px(dy));
-    let mut out = src.clone();
-    for v in &mut out.vertices {
-        v.xy_position += delta;
-    }
-    out.bounds.origin += delta;
-    out
 }
