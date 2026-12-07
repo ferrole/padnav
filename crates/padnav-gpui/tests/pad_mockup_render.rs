@@ -13,9 +13,9 @@
 use std::{borrow::Cow, io::BufWriter, path::Path, path::PathBuf, sync::Arc};
 
 use gpui_kit::{
-    AppContext, Context, HeadlessAppContext, InteractiveElement, IntoElement,
-    ParentElement, Render, ScrollHandle, StatefulInteractiveElement, Styled, Window,
-    base::StyledExt, div, point, px, rgb, size,
+    AppContext, Context, HeadlessAppContext, InteractiveElement, IntoElement, ParentElement,
+    Render, ScrollHandle, StatefulInteractiveElement, Styled, Window, base::StyledExt, div, point,
+    px, rgb, size,
 };
 use image::RgbaImage;
 use padnav_gpui::BenchStatus;
