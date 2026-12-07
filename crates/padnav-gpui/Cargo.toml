@@ -1,7 +1,7 @@
 [package]
 name = "padnav-gpui"
 # 版本号独立升，不跟 padnav 核心：0.1.1 / 0.1.2 只是这个 crate 的依赖升级。
-version = "0.1.1"
+version = "0.1.2"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
