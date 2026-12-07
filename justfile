@@ -25,7 +25,7 @@ release crate level:
     #!/usr/bin/env bash
     set -euo pipefail
     cd "{{ root }}"
-    cargo release -p "$crate" --no-publish --no-push -x "$level"
+    cargo release -p "$1" --no-publish --no-push -x "$2"
 
 # 发布前自查：工作区没有未提交的改动 → 按发布形态 dry-run（不上传）→ 全部特性的测试
 publish-check crate:
@@ -37,7 +37,7 @@ publish-check crate:
         git status --short >&2
         exit 1
     fi
-    cargo publish -p "$crate" --dry-run --registry crates-io
+    cargo publish -p "$1" --dry-run --registry crates-io
     just test
 
 # 发布一个 crate：just publish padnav / just publish padnav-gpui
