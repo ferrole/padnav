@@ -1,0 +1,14 @@
+# cargo-release 的配置（just release <crate> <level>）：两个 crate 的版本号各自独立，
+# 一次只升一个——改版本号、合成一个提交、打带 crate 名的 tag（padnav-v0.1.1 / padnav-gpui-v0.1.2）。
+# 只做到提交和打 tag：上传走 just publish，推送由用户决定。
+# 发布提交之前用 git-cliff 把这一版的改动写进 CHANGELOG.md（配置在 cliff.toml）。
+# hook 的工作目录是各个 crate 的目录（crates/<name>），所以先回到仓库根目录。
+#
+# consolidate-commits = false：workspace 下默认合并提交，合并提交只读 workspace 级的
+# 提交信息、不渲染 crate 名；关掉才按 crate 各自提交，{{crate_name}} 才可用。
+consolidate-commits = false
+# tag 名是 前缀 + v + 版本号，前缀不要再带 v。
+tag-prefix = "{{crate_name}}-"
+pre-release-commit-message = "发布 {{crate_name}} {{version}}"
+tag-message = "发布 {{crate_name}} {{version}}"
+pre-release-hook = ["sh", "-c", "cd \"$(git rev-parse --show-toplevel)\" && git cliff -o CHANGELOG.md --tag \"$1\"", "sh", "{{crate_name}}-v{{version}}"]
