@@ -1,6 +1,6 @@
 [package]
 name = "padnav-gpui"
-# 不跟 workspace 版本：0.1.1 只是这个 crate 的依赖升级，padnav 核心没变。
+# 版本号独立升，不跟 padnav 核心：0.1.1 / 0.1.2 只是这个 crate 的依赖升级。
 version = "0.1.1"
 edition.workspace = true
 rust-version.workspace = true
@@ -23,12 +23,12 @@ headless-shots = ["dep:gpui-pre", "dep:gpui-pre-platform"]
 
 [dependencies]
 padnav = { path = "../padnav", version = "0.1" }
-gpui-kit = "0.12"
+gpui-kit = "0.13"
 # 引用的是仓库旁边的 gpui-theme checkout（还没发布到 crates.io）；发布时 cargo 只认 version。
 gpui-theme = { path = "../../../gpui-theme", version = "0.1" }
 # 仅 `headless-shots` 特性用（见 [features]）：只为给 gpui 开 test-support，代码里不直接引用。
-gpui-pre = { version = "=0.3.15", features = ["test-support"], optional = true }
-gpui-pre-platform = { version = "=0.3.15", features = ["test-support"], optional = true }
+gpui-pre = { version = "=0.3.16", features = ["test-support"], optional = true }
+gpui-pre-platform = { version = "=0.3.16", features = ["test-support"], optional = true }
 
 [dev-dependencies]
 # 无头渲染测试的出图 / 读图，与参考宿主 anyemu 同款的像素字体（tests/fixtures/）

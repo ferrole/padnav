@@ -13,9 +13,9 @@
 use std::{borrow::Cow, io::BufWriter, path::Path, path::PathBuf, sync::Arc};
 
 use gpui_kit::{
-    AppContext, Bounds, Context, HeadlessAppContext, InteractiveElement, IntoElement,
-    ParentElement, Render, ScrollHandle, StatefulInteractiveElement, Styled, Window, WindowBounds,
-    WindowOptions, base::StyledExt, div, open_window, point, px, rgb, size,
+    AppContext, Context, HeadlessAppContext, InteractiveElement, IntoElement,
+    ParentElement, Render, ScrollHandle, StatefulInteractiveElement, Styled, Window,
+    base::StyledExt, div, point, px, rgb, size,
 };
 use image::RgbaImage;
 use padnav_gpui::BenchStatus;
@@ -347,28 +347,17 @@ fn open_stage(
     cx: &mut HeadlessAppContext,
     dims: (f32, f32),
 ) -> (gpui_kit::AnyWindowHandle, gpui_kit::Entity<Stage>) {
-    cx.update(|app| {
-        open_window(
-            WindowOptions {
-                window_bounds: Some(WindowBounds::Windowed(Bounds {
-                    origin: point(px(0.0), px(0.0)),
-                    size: size(px(dims.0), px(dims.1)),
-                })),
-                focus: false,
-                show: false,
-                ..Default::default()
-            },
-            app,
-            |_, cx| {
-                cx.new(|_| Stage {
-                    mockup: PadMockup::new(Layout::Xbox, PadState::default()),
-                    look: Look::Offline,
-                    scroll: ScrollHandle::new(),
-                })
-            },
-        )
-    })
-    .expect("开无头窗口")
+    let handle = cx
+        .open_window(size(px(dims.0), px(dims.1)), |_, cx| {
+            cx.new(|_| Stage {
+                mockup: PadMockup::new(Layout::Xbox, PadState::default()),
+                look: Look::Offline,
+                scroll: ScrollHandle::new(),
+            })
+        })
+        .expect("开无头窗口");
+    let stage = handle.root(cx).expect("取舞台根视图");
+    (handle.into(), stage)
 }
 
 /// 离屏渲染一张舞台，页面事先滚动 `scroll` 逻辑 px。
