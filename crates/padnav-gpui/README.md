@@ -117,7 +117,7 @@ div().child(PadMockup::new(Layout::Xbox, state).deadzone(0.15));
   `Input` / `Button`；
 - [`gpui-theme`](https://github.com/ferrole/gpui-theme)：全部配色与字体的来源。
 
-最低 Rust 版本 1.98（`rust-version`）：GPUI 那一组自己不声明最低版本，1.98
+最低 Rust 版本 1.100（`rust-version`）：GPUI 那一组自己不声明最低版本，1.100
 是实测本 crate 能编过的最低版本。
 
 ## 测试

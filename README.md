@@ -76,13 +76,14 @@ cargo test -p padnav-gpui --features headless-shots --test pad_mockup_render
 
 ## 最低 Rust 版本
 
-三个 crate 的 `rust-version` 统一是 **1.98**。`padnav` 和 `gpui-theme` 自己用
+三个 crate 的 `rust-version` 统一是 **1.100**。`padnav` 和 `gpui-theme` 自己用
 更老的编译器也能编，取这么高是因为 `padnav-gpui` 依赖的 GPUI 那一组
-（gpui-kit / gpui-pre）不声明最低版本、每周发版；1.98 是实测 `padnav-gpui`
-能编过的最低版本（1.97 不行）。升级 gpui-kit 之后要重测：
+（gpui-kit / gpui）不声明最低版本、每周发版；1.100 是实测 `padnav-gpui`
+能编过的最低版本（1.98 不行：gpui-macros 用了 1.100 才稳定的标准库 API）。
+升级 gpui-kit 之后要重测：
 
 ```sh
-cargo +1.98.0 check -p padnav-gpui --all-targets
+cargo +1.100.0 check -p padnav-gpui --all-targets
 ```
 
 ## 许可
