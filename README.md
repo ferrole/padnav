@@ -48,22 +48,10 @@ padnav-gpui = "0.1"     # GPUI 组件：手柄测试台
 与字体取自 [`gpui-theme`](https://github.com/ferrole/gpui-theme)，会作为它的
 依赖一起带进来；要自己取主题 token 时再直接依赖 `gpui-theme = "0.1"`。
 
-要用未发布的修订版：核心可以按 git 依赖
-（`padnav = { git = "https://github.com/ferrole/padnav" }`）；`padnav-gpui` 在
-仓库里对 `padnav`、`gpui-theme` 用的是 path + version（`gpui-theme` 指向与
-本仓库并排的 checkout），所以只能 clone 下来按 path 用：
-
-```sh
-git clone git@github.com:ferrole/gpui-theme.git
-git clone git@github.com:ferrole/padnav.git
-```
-
-```
-工作目录/
-├── gpui-theme/        # 必须与 padnav 并排
-└── padnav/
-    └── crates/padnav-gpui/
-```
+要用未发布的修订版：两个 crate 都可以按 git 依赖
+（`padnav = { git = "https://github.com/ferrole/padnav" }`、
+`padnav-gpui = { git = "https://github.com/ferrole/padnav" }`），或者 clone 下来
+按 path 用：
 
 ```toml
 [dependencies]

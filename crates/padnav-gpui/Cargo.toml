@@ -19,16 +19,12 @@ exclude = ["tests/fixtures/"]
 [features]
 # 无头渲染测试（tests/pad_mockup_render.rs）：给 gpui 开 test-support，用 Metal
 # 离屏渲染器出图（窗口不上屏）。只有跑那个测试目标时才需要，库代码不引用。
-headless-shots = ["dep:gpui-pre", "dep:gpui-pre-platform"]
+headless-shots = ["gpui-kit/test-support"]
 
 [dependencies]
 padnav = { path = "../padnav", version = "0.1" }
-gpui-kit = "0.13"
-# 引用的是仓库旁边的 gpui-theme checkout（还没发布到 crates.io）；发布时 cargo 只认 version。
-gpui-theme = { path = "../../../gpui-theme", version = "0.1" }
-# 仅 `headless-shots` 特性用（见 [features]）：只为给 gpui 开 test-support，代码里不直接引用。
-gpui-pre = { version = "=0.3.16", features = ["test-support"], optional = true }
-gpui-pre-platform = { version = "=0.3.16", features = ["test-support"], optional = true }
+gpui-kit = "1.0"
+gpui-theme = "0.1"
 
 [dev-dependencies]
 # 无头渲染测试的出图 / 读图，与参考宿主 anyemu 同款的像素字体（tests/fixtures/）
